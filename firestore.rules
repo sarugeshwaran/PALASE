@@ -1,0 +1,286 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Hardened Global Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isBoundedStringList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || arr[0] is string);
+    }
+
+    // --- Validation Blueprints ---
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+        data.roleMode in ['TENANT', 'OWNER'] &&
+        data.preferredLanguage in ['en', 'ta', 'hi', 'te', 'kn', 'ml'] &&
+        data.maxBudget is int && data.maxBudget >= 1000 && data.maxBudget <= 500000 &&
+        data.preferredBhk is int && data.preferredBhk >= 0 && data.preferredBhk <= 10 &&
+        data.preferredRadiusKm in [1, 3, 5, 10] &&
+        (!('preferredLocality' in data) || (data.preferredLocality is string && data.preferredLocality.size() <= 80)) &&
+        data.memoryConsent is bool &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSavedProperty(data) {
+      return data.propertyId is string && data.propertyId.size() >= 1 && data.propertyId.size() <= 128 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+        data.locality is string && data.locality.size() >= 1 && data.locality.size() <= 80 &&
+        data.bhk is int && data.bhk >= 1 && data.bhk <= 10 &&
+        data.monthlyRent is int && data.monthlyRent >= 1000 && data.monthlyRent <= 500000 &&
+        data.advanceAmount is int && data.advanceAmount >= 0 && data.advanceAmount <= 5000000 &&
+        data.maintenanceMonthly is int && data.maintenanceMonthly >= 0 && data.maintenanceMonthly <= 100000 &&
+        data.otherCharges is int && data.otherCharges >= 0 && data.otherCharges <= 100000 &&
+        data.imageKey is string && data.imageKey.size() <= 64 &&
+        isValidTimestamp(data.savedAt);
+    }
+
+    function isValidAlert(data) {
+      return data.locality is string && data.locality.size() >= 1 && data.locality.size() <= 80 &&
+        data.maxRent is int && data.maxRent >= 1000 && data.maxRent <= 500000 &&
+        data.minBhk is int && data.minBhk >= 0 && data.minBhk <= 10 &&
+        data.radiusKm in [1, 3, 5, 10] &&
+        data.active is bool &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    function isValidProperty(data) {
+      return data.ownerId is string && data.ownerId.size() <= 128 &&
+        data.ownerDisplayName is string && data.ownerDisplayName.size() >= 1 && data.ownerDisplayName.size() <= 80 &&
+        data.title is string && data.title.size() >= 3 && data.title.size() <= 100 &&
+        data.description is string && data.description.size() <= 1000 &&
+        data.locality is string && data.locality.size() >= 2 && data.locality.size() <= 80 &&
+        data.city is string && data.city.size() >= 2 && data.city.size() <= 60 &&
+        data.latitude is number && data.latitude >= -90 && data.latitude <= 90 &&
+        data.longitude is number && data.longitude >= -180 && data.longitude <= 180 &&
+        data.bhk is int && data.bhk >= 1 && data.bhk <= 10 &&
+        data.propertyType in ['APARTMENT', 'VILLA', 'INDEPENDENT_HOUSE', 'STUDIO', 'DUPLEX'] &&
+        data.monthlyRent is int && data.monthlyRent >= 1000 && data.monthlyRent <= 500000 &&
+        data.advanceAmount is int && data.advanceAmount >= 0 && data.advanceAmount <= 5000000 &&
+        data.maintenanceMonthly is int && data.maintenanceMonthly >= 0 && data.maintenanceMonthly <= 100000 &&
+        data.otherCharges is int && data.otherCharges >= 0 && data.otherCharges <= 100000 &&
+        data.areaSqFt is int && data.areaSqFt >= 100 && data.areaSqFt <= 25000 &&
+        data.furnishing in ['FURNISHED', 'SEMI_FURNISHED', 'UNFURNISHED'] &&
+        isBoundedStringList(data.facilities, 12) &&
+        data.imageKey is string && data.imageKey.size() <= 64 &&
+        isBoundedStringList(data.virtualTourStops, 8) &&
+        isBoundedStringList(data.ownerLanguages, 6) &&
+        data.listingStatus in ['AVAILABLE', 'RENTED', 'UNAVAILABLE'] &&
+        data.verifiedStatus in ['PENDING_REVIEW', 'OWNER_SELF_VERIFIED'] &&
+        data.reportCount is int && data.reportCount >= 0 && data.reportCount <= 10000 &&
+        isValidTimestamp(data.lastConfirmedAt) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidEnquiry(data) {
+      return data.propertyId is string && data.propertyId.size() >= 1 && data.propertyId.size() <= 128 &&
+        data.propertyTitle is string && data.propertyTitle.size() >= 1 && data.propertyTitle.size() <= 100 &&
+        data.tenantId is string && data.tenantId.size() <= 128 &&
+        data.tenantName is string && data.tenantName.size() >= 1 && data.tenantName.size() <= 80 &&
+        data.ownerId is string && data.ownerId.size() <= 128 &&
+        data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 80 &&
+        data.participantUids is list && data.participantUids.size() == 2 &&
+        data.tenantId in data.participantUids &&
+        data.ownerId in data.participantUids &&
+        data.enquiryStatus in ['OPEN', 'VISIT_SCHEDULED', 'CONFIRMED', 'CANCELLED', 'CLOSED'] &&
+        (!('visitDateMillis' in data) || (data.visitDateMillis is int && data.visitDateMillis >= 0)) &&
+        data.visitNote is string && data.visitNote.size() <= 400 &&
+        data.lastMessagePreview is string && data.lastMessagePreview.size() <= 240 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidMessage(data) {
+      return data.enquiryId is string && data.enquiryId.size() >= 1 && data.enquiryId.size() <= 128 &&
+        data.senderId is string && data.senderId.size() <= 128 &&
+        data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 80 &&
+        data.participantUids is list && data.participantUids.size() == 2 &&
+        data.senderId in data.participantUids &&
+        data.originalText is string && data.originalText.size() >= 1 && data.originalText.size() <= 1000 &&
+        data.originalLang is string && data.originalLang.size() >= 2 && data.originalLang.size() <= 10 &&
+        data.translatedText is string && data.translatedText.size() >= 1 && data.translatedText.size() <= 1500 &&
+        data.targetLang is string && data.targetLang.size() >= 2 && data.targetLang.size() <= 10 &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    function isValidReport(data) {
+      return data.propertyId is string && data.propertyId.size() >= 1 && data.propertyId.size() <= 128 &&
+        data.reporterId is string && data.reporterId.size() <= 128 &&
+        data.reason is string && data.reason.size() >= 3 && data.reason.size() <= 100 &&
+        data.details is string && data.details.size() <= 600 &&
+        isValidTimestamp(data.createdAt);
+    }
+
+    // --- /users/{userId} ---
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() && isValidId(userId) &&
+        request.auth.uid == userId &&
+        incoming().userId == request.auth.uid &&
+        incoming().keys().hasAll(['userId', 'displayName', 'roleMode', 'preferredLanguage', 'maxBudget', 'preferredBhk', 'preferredRadiusKm', 'memoryConsent', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'displayName', 'roleMode', 'preferredLanguage', 'maxBudget', 'preferredBhk', 'preferredRadiusKm', 'preferredLocality', 'memoryConsent', 'createdAt', 'updatedAt']) &&
+        isValidUserProfile(incoming());
+
+      allow update: if isSignedIn() && isValidId(userId) && isValidUserProfile(incoming()) &&
+        request.auth.uid == userId &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'roleMode', 'preferredLanguage', 'maxBudget', 'preferredBhk', 'preferredRadiusKm', 'preferredLocality', 'memoryConsent', 'updatedAt']);
+
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+
+      // Saved / Bookmarked properties
+      match /saved/{propertyId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(propertyId) && request.auth.uid == userId;
+        allow list: if isSignedIn() && request.auth.uid == userId;
+
+        allow create: if isSignedIn() && isValidId(userId) && isValidId(propertyId) &&
+          request.auth.uid == userId &&
+          incoming().propertyId == propertyId &&
+          incoming().keys().hasAll(['propertyId', 'title', 'locality', 'bhk', 'monthlyRent', 'advanceAmount', 'maintenanceMonthly', 'otherCharges', 'imageKey', 'savedAt']) &&
+          incoming().keys().hasOnly(['propertyId', 'title', 'locality', 'bhk', 'monthlyRent', 'advanceAmount', 'maintenanceMonthly', 'otherCharges', 'imageKey', 'savedAt']) &&
+          isValidSavedProperty(incoming());
+
+        allow update: if isSignedIn() && isValidId(userId) && isValidId(propertyId) && isValidSavedProperty(incoming()) &&
+          request.auth.uid == userId &&
+          incoming().propertyId == existing().propertyId &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'locality', 'bhk', 'monthlyRent', 'advanceAmount', 'maintenanceMonthly', 'otherCharges', 'imageKey', 'savedAt']);
+
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(propertyId) && request.auth.uid == userId;
+      }
+
+      // Smart availability alerts
+      match /alerts/{alertId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(alertId) && request.auth.uid == userId;
+        allow list: if isSignedIn() && request.auth.uid == userId;
+
+        allow create: if isSignedIn() && isValidId(userId) && isValidId(alertId) &&
+          request.auth.uid == userId &&
+          incoming().keys().hasAll(['locality', 'maxRent', 'minBhk', 'radiusKm', 'active', 'createdAt']) &&
+          incoming().keys().hasOnly(['locality', 'maxRent', 'minBhk', 'radiusKm', 'active', 'createdAt']) &&
+          isValidAlert(incoming());
+
+        allow update: if isSignedIn() && isValidId(userId) && isValidId(alertId) && isValidAlert(incoming()) &&
+          request.auth.uid == userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['locality', 'maxRent', 'minBhk', 'radiusKm', 'active']);
+
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(alertId) && request.auth.uid == userId;
+      }
+    }
+
+    // --- /properties/{propertyId} ---
+    match /properties/{propertyId} {
+      allow get: if isSignedIn() && isValidId(propertyId) &&
+        (existing().listingStatus == 'AVAILABLE' || existing().ownerId == request.auth.uid);
+
+      allow list: if isSignedIn() &&
+        (resource.data.listingStatus == 'AVAILABLE' || resource.data.ownerId == request.auth.uid);
+
+      allow create: if isSignedIn() && isValidId(propertyId) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().verifiedStatus == 'PENDING_REVIEW' &&
+        incoming().reportCount == 0 &&
+        incoming().keys().hasAll(['ownerId', 'ownerDisplayName', 'title', 'description', 'locality', 'city', 'latitude', 'longitude', 'bhk', 'propertyType', 'monthlyRent', 'advanceAmount', 'maintenanceMonthly', 'otherCharges', 'areaSqFt', 'furnishing', 'facilities', 'imageKey', 'virtualTourStops', 'ownerLanguages', 'listingStatus', 'verifiedStatus', 'reportCount', 'lastConfirmedAt', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['ownerId', 'ownerDisplayName', 'title', 'description', 'locality', 'city', 'latitude', 'longitude', 'bhk', 'propertyType', 'monthlyRent', 'advanceAmount', 'maintenanceMonthly', 'otherCharges', 'areaSqFt', 'furnishing', 'facilities', 'imageKey', 'virtualTourStops', 'ownerLanguages', 'listingStatus', 'verifiedStatus', 'reportCount', 'lastConfirmedAt', 'createdAt', 'updatedAt']) &&
+        isValidProperty(incoming());
+
+      allow update: if isSignedIn() && isValidId(propertyId) && isValidProperty(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().verifiedStatus == existing().verifiedStatus &&
+        incoming().reportCount == existing().reportCount &&
+        (
+          (existing().ownerId == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'locality', 'city', 'latitude', 'longitude', 'bhk', 'propertyType', 'monthlyRent', 'advanceAmount', 'maintenanceMonthly', 'otherCharges', 'areaSqFt', 'furnishing', 'facilities', 'imageKey', 'virtualTourStops', 'ownerLanguages', 'listingStatus', 'lastConfirmedAt', 'updatedAt']))
+        );
+
+      allow delete: if isSignedIn() && isValidId(propertyId) && existing().ownerId == request.auth.uid;
+    }
+
+    // --- /enquiries/{enquiryId} ---
+    match /enquiries/{enquiryId} {
+      allow get: if isSignedIn() && isValidId(enquiryId) && (request.auth.uid in existing().participantUids);
+      allow list: if isSignedIn() && (request.auth.uid in resource.data.participantUids);
+
+      allow create: if isSignedIn() && isValidId(enquiryId) &&
+        incoming().tenantId == request.auth.uid &&
+        incoming().enquiryStatus == 'OPEN' &&
+        incoming().keys().hasAll(['propertyId', 'propertyTitle', 'tenantId', 'tenantName', 'ownerId', 'ownerName', 'participantUids', 'enquiryStatus', 'visitNote', 'lastMessagePreview', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['propertyId', 'propertyTitle', 'tenantId', 'tenantName', 'ownerId', 'ownerName', 'participantUids', 'enquiryStatus', 'visitDateMillis', 'visitNote', 'lastMessagePreview', 'createdAt', 'updatedAt']) &&
+        isValidEnquiry(incoming());
+
+      allow update: if isSignedIn() && isValidId(enquiryId) && isValidEnquiry(incoming()) &&
+        (request.auth.uid in existing().participantUids) &&
+        !(existing().enquiryStatus in ['CANCELLED', 'CLOSED']) &&
+        incoming().propertyId == existing().propertyId &&
+        incoming().tenantId == existing().tenantId &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().participantUids == existing().participantUids &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['enquiryStatus', 'visitDateMillis', 'visitNote', 'lastMessagePreview', 'updatedAt']);
+
+      allow delete: if isSignedIn() && isValidId(enquiryId) && existing().tenantId == request.auth.uid;
+
+      // Multilingual messages subcollection (denormalized participantUids avoids get() on list)
+      match /messages/{messageId} {
+        allow get: if isSignedIn() && isValidId(enquiryId) && isValidId(messageId) &&
+          (request.auth.uid in existing().participantUids);
+        allow list: if isSignedIn() && (request.auth.uid in resource.data.participantUids);
+
+        allow create: if isSignedIn() && isValidId(enquiryId) && isValidId(messageId) &&
+          incoming().senderId == request.auth.uid &&
+          incoming().enquiryId == enquiryId &&
+          incoming().keys().hasAll(['enquiryId', 'senderId', 'senderName', 'participantUids', 'originalText', 'originalLang', 'translatedText', 'targetLang', 'createdAt']) &&
+          incoming().keys().hasOnly(['enquiryId', 'senderId', 'senderName', 'participantUids', 'originalText', 'originalLang', 'translatedText', 'targetLang', 'createdAt']) &&
+          isValidMessage(incoming()) &&
+          exists(/databases/$(database)/documents/enquiries/$(enquiryId)) &&
+          request.auth.uid in get(/databases/$(database)/documents/enquiries/$(enquiryId)).data.participantUids;
+
+        allow update, delete: if false;
+      }
+    }
+
+    // --- /property_reports/{reportId} ---
+    match /property_reports/{reportId} {
+      allow get: if isSignedIn() && isValidId(reportId) && existing().reporterId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.reporterId == request.auth.uid;
+
+      allow create: if isSignedIn() && isValidId(reportId) &&
+        incoming().reporterId == request.auth.uid &&
+        incoming().keys().hasAll(['propertyId', 'reporterId', 'reason', 'details', 'createdAt']) &&
+        incoming().keys().hasOnly(['propertyId', 'reporterId', 'reason', 'details', 'createdAt']) &&
+        isValidReport(incoming());
+
+      allow update, delete: if false;
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "PALASE",
+  "description": "AI-powered smart house rental and discovery platform with GPS nearby search, Gemini recommendations, virtual tours, and multilingual voice assistant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

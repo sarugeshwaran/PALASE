@@ -1,0 +1,170 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user preferences, preferred language, and rental search memory.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "displayName": { "type": "string", "description": "User display name." },
+        "roleMode": { "type": "string", "enum": ["TENANT", "OWNER"], "description": "Active workspace mode." },
+        "preferredLanguage": { "type": "string", "enum": ["en", "ta", "hi", "te", "kn", "ml"], "description": "ISO language code for voice translation." },
+        "maxBudget": { "type": "integer", "description": "Preferred monthly rent budget in INR." },
+        "preferredBhk": { "type": "integer", "description": "Preferred BHK count (0 means any)." },
+        "preferredRadiusKm": { "type": "integer", "description": "Preferred discovery radius (1, 3, 5, or 10)." },
+        "preferredLocality": { "type": "string", "description": "Optional preferred neighborhood." },
+        "memoryConsent": { "type": "boolean", "description": "Whether user opted in to preference memory." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "displayName", "roleMode", "preferredLanguage", "maxBudget", "preferredBhk", "preferredRadiusKm", "memoryConsent", "createdAt", "updatedAt"]
+    },
+    "SavedProperty": {
+      "title": "SavedProperty",
+      "description": "Bookmarked property snapshot stored under the user's private saved collection.",
+      "type": "object",
+      "properties": {
+        "propertyId": { "type": "string", "description": "ID of the bookmarked listing." },
+        "title": { "type": "string" },
+        "locality": { "type": "string" },
+        "bhk": { "type": "integer" },
+        "monthlyRent": { "type": "integer" },
+        "advanceAmount": { "type": "integer" },
+        "maintenanceMonthly": { "type": "integer" },
+        "otherCharges": { "type": "integer" },
+        "imageKey": { "type": "string" },
+        "savedAt": { "type": "string", "format": "date-time", "description": "Written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["propertyId", "title", "locality", "bhk", "monthlyRent", "advanceAmount", "maintenanceMonthly", "otherCharges", "imageKey", "savedAt"]
+    },
+    "AvailabilityAlert": {
+      "title": "AvailabilityAlert",
+      "description": "Smart alert rule notifying a tenant when matching properties appear.",
+      "type": "object",
+      "properties": {
+        "locality": { "type": "string" },
+        "maxRent": { "type": "integer" },
+        "minBhk": { "type": "integer" },
+        "radiusKm": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["locality", "maxRent", "minBhk", "radiusKm", "active", "createdAt"]
+    },
+    "RentalProperty": {
+      "title": "RentalProperty",
+      "description": "Rental house listing without owner PII.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "ownerDisplayName": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "locality": { "type": "string" },
+        "city": { "type": "string" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "bhk": { "type": "integer" },
+        "propertyType": { "type": "string", "enum": ["APARTMENT", "VILLA", "INDEPENDENT_HOUSE", "STUDIO", "DUPLEX"] },
+        "monthlyRent": { "type": "integer" },
+        "advanceAmount": { "type": "integer" },
+        "maintenanceMonthly": { "type": "integer" },
+        "otherCharges": { "type": "integer" },
+        "areaSqFt": { "type": "integer" },
+        "furnishing": { "type": "string", "enum": ["FURNISHED", "SEMI_FURNISHED", "UNFURNISHED"] },
+        "facilities": { "type": "array" },
+        "imageKey": { "type": "string" },
+        "virtualTourStops": { "type": "array" },
+        "ownerLanguages": { "type": "array" },
+        "listingStatus": { "type": "string", "enum": ["AVAILABLE", "RENTED", "UNAVAILABLE"] },
+        "verifiedStatus": { "type": "string", "enum": ["PENDING_REVIEW", "OWNER_SELF_VERIFIED"] },
+        "reportCount": { "type": "integer" },
+        "lastConfirmedAt": { "type": "string", "format": "date-time", "description": "Written with FieldValue.serverTimestamp()." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["ownerId", "ownerDisplayName", "title", "description", "locality", "city", "latitude", "longitude", "bhk", "propertyType", "monthlyRent", "advanceAmount", "maintenanceMonthly", "otherCharges", "areaSqFt", "furnishing", "facilities", "imageKey", "virtualTourStops", "ownerLanguages", "listingStatus", "verifiedStatus", "reportCount", "lastConfirmedAt", "createdAt", "updatedAt"]
+    },
+    "PropertyEnquiry": {
+      "title": "PropertyEnquiry",
+      "description": "Direct owner-tenant enquiry and scheduled visit record.",
+      "type": "object",
+      "properties": {
+        "propertyId": { "type": "string" },
+        "propertyTitle": { "type": "string" },
+        "tenantId": { "type": "string" },
+        "tenantName": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "ownerName": { "type": "string" },
+        "participantUids": { "type": "array" },
+        "enquiryStatus": { "type": "string", "enum": ["OPEN", "VISIT_SCHEDULED", "CONFIRMED", "CANCELLED", "CLOSED"] },
+        "visitDateMillis": { "type": "integer" },
+        "visitNote": { "type": "string" },
+        "lastMessagePreview": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["propertyId", "propertyTitle", "tenantId", "tenantName", "ownerId", "ownerName", "participantUids", "enquiryStatus", "visitNote", "lastMessagePreview", "createdAt", "updatedAt"]
+    },
+    "EnquiryMessage": {
+      "title": "EnquiryMessage",
+      "description": "Multilingual owner-tenant message storing original and translated text.",
+      "type": "object",
+      "properties": {
+        "enquiryId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "participantUids": { "type": "array" },
+        "originalText": { "type": "string" },
+        "originalLang": { "type": "string" },
+        "translatedText": { "type": "string" },
+        "targetLang": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["enquiryId", "senderId", "senderName", "participantUids", "originalText", "originalLang", "translatedText", "targetLang", "createdAt"]
+    },
+    "PropertyReport": {
+      "title": "PropertyReport",
+      "description": "User report flagging a suspicious or outdated listing.",
+      "type": "object",
+      "properties": {
+        "propertyId": { "type": "string" },
+        "reporterId": { "type": "string" },
+        "reason": { "type": "string" },
+        "details": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["propertyId", "reporterId", "reason", "details", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User preferences, language choice, and rental search memory."
+    },
+    "/users/{userId}/saved/{propertyId}": {
+      "schema": { "$ref": "#/entities/SavedProperty" },
+      "description": "Tenant bookmarked properties for cost comparison."
+    },
+    "/users/{userId}/alerts/{alertId}": {
+      "schema": { "$ref": "#/entities/AvailabilityAlert" },
+      "description": "Tenant smart availability alert subscriptions."
+    },
+    "/properties/{propertyId}": {
+      "schema": { "$ref": "#/entities/RentalProperty" },
+      "description": "Public rental listings without owner PII."
+    },
+    "/enquiries/{enquiryId}": {
+      "schema": { "$ref": "#/entities/PropertyEnquiry" },
+      "description": "Direct owner-tenant enquiries and visit appointments."
+    },
+    "/enquiries/{enquiryId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/EnquiryMessage" },
+      "description": "Translated chat messages between owner and tenant."
+    },
+    "/property_reports/{reportId}": {
+      "schema": { "$ref": "#/entities/PropertyReport" },
+      "description": "Suspicious listing reports submitted by authenticated users."
+    }
+  }
+}

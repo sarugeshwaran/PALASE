@@ -1,0 +1,24 @@
+<resources>
+    <string name="app_name">PALASE</string>
+    <string name="tagline">Find Your Place. Speak Your Language.</string>
+    <string name="sign_in_with_google">Continue with Google</string>
+    <string name="auth_subtitle">Smart house rentals powered by GPS discovery, Gemini recommendations, and live multilingual voice translation.</string>
+    <string name="nav_discover">Discover</string>
+    <string name="nav_map">Map</string>
+    <string name="nav_voice">Voice AI</string>
+    <string name="nav_saved">Saved</string>
+    <string name="nav_owner">Owner</string>
+    <string name="search_placeholder">Ask AI or search area, BHK, budget…</string>
+    <string name="radius_expand_prompt">No matches within %1$d km. Expand to %2$d km?</string>
+    <string name="permission_location_rationale">Enable location to discover verified rental houses near you and calculate live distances.</string>
+    <string name="permission_mic_rationale">Allow microphone access to speak directly with the multilingual voice assistant.</string>
+    <string name="error_generic">Something went wrong. Please try again.</string>
+    <string name="verified_owner">Verified</string>
+    <string name="empty_saved_title">No saved homes yet</string>
+    <string name="empty_saved_tip">Bookmark houses from Discover to compare rent, advance, and initial move-in cost side by side.</string>
+    <string name="empty_owner_title">List your first property</string>
+    <string name="empty_owner_tip">Add photos, rent, advance, facilities, and confirm availability so nearby tenants can find your house.</string>
+    <string name="empty_enquiries_title">No enquiries yet</string>
+    <string name="empty_enquiries_tip">Scheduled property visits and tenant messages will appear here in real time.</string>
+    <string name="currency_inr">₹</string>
+</resources>
